@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "ci_triage"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

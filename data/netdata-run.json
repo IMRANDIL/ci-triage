@@ -1,0 +1,19 @@
+{
+  "repository": "netdata/netdata",
+  "pullRequest": 25261,
+  "commit": "b6dc1cb",
+  "check": "Go toolchain tests (src/go)",
+  "status": "failure",
+  "jobUrl": "https://github.com/netdata/netdata/actions/runs/47611306275/job/149851851094?pr=25261",
+  "failure": {
+    "package": "plugin/agent/jobmgr/composition",
+    "test": "TestOwnershipGateRejectedUpdateRestatesStandby/enable_queued_behind_the_rejection",
+    "expected": ["standby", "standby", "standby"],
+    "actual": ["standby", "accepted", "standby"]
+  },
+  "localVerification": {
+    "environment": "Linux Docker with Go 1.27.0 and the race detector",
+    "subtestPasses": 20,
+    "packagePasses": 5
+  }
+}

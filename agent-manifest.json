@@ -1,0 +1,60 @@
+{
+  "brand": "CI Triage Assistant",
+  "networks": [
+    {
+      "name": "ci_triage",
+      "front_man": "triage_assistant",
+      "hocon": "./ci_triage.network.json",
+      "description": "Explain a recorded CI failure and recommend the next investigation step.",
+      "tags": ["ci", "devops"],
+      "sample_queries": [
+        "What failed in this run, and should I change my PR?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.groq.com/openai/v1",
+    "byok_router": "https://api.groq.com/openai/v1",
+    "mock": false
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ci_triage",
+    "front_man": "triage_assistant",
+    "available": false,
+    "reason": "This static site has no public MCP server."
+  },
+  "theme": { "primary": "#78dac7" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ci_triage",
+        "front_man": "triage_assistant",
+        "aliases": ["ci_triage", "triage_assistant"],
+        "url": "ci_triage"
+      }
+    ],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_ci_run"]
+  }
+}

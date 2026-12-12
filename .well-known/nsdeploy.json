@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "ci_triage",
+      "front_man": "triage_assistant",
+      "aliases": [
+        "ci_triage",
+        "triage_assistant"
+      ],
+      "url": "ci_triage"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

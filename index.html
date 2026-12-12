@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>CI Triage</title>
+  <style>
+    :root {
+      font-family: system-ui, sans-serif;
+      background: #101318;
+      color: #edf1f7;
+      line-height: 1.6;
+    }
+    body {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 5vw, 4rem);
+    }
+    h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.12; margin: .4rem 0; }
+    h2 { font-size: 1.15rem; margin: 0 0 .75rem; }
+    p { margin: .5rem 0; }
+    header { margin-bottom: 2rem; }
+    header p, .muted { color: #b2bdce; }
+    a { color: #9bdcfa; }
+    code { overflow-wrap: anywhere; }
+    .source { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .status {
+      color: #ffbbad;
+      background: #402724;
+      border-radius: .4rem;
+      padding: .1rem .55rem;
+    }
+    section {
+      background: #191e26;
+      border: 1px solid #313b49;
+      border-radius: .75rem;
+      padding: clamp(1rem, 3vw, 1.5rem);
+      margin: 1rem 0;
+    }
+    .decision { border-left: 4px solid #78dac7; }
+    .decision h2 { color: #a9efe1; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    th, td { text-align: left; padding: .55rem; border-bottom: 1px solid #313b49; }
+    .mismatch { color: #ffbbad; background: #402724; font-weight: 700; }
+  </style>
+  <link rel="stylesheet" href="./assistant.css">
+  <link rel="stylesheet" href="./dashboard.css">
+  <link rel="stylesheet" href="./responsive.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <header>
+    <div class="source">
+      <strong>CI Triage</strong>
+      <span class="muted">Recorded case</span>
+      <span id="check-status" class="status" hidden></span>
+    </div>
+    <h1 id="check-name">Loading CI run…</h1>
+    <p id="run-reference"></p>
+    <a id="job-link" hidden>View original job log</a>
+  </header>
+  <main id="case" hidden>
+    <div class="evidence">
+    <section class="decision" aria-labelledby="decision-heading">
+      <h2 id="decision-heading">Request a CI rerun</h2>
+      <p>The failing test passed locally. The evidence so far doesn’t establish
+        whether the PR caused the CI failure.</p>
+    </section>
+    <section aria-labelledby="failure-heading">
+      <h2 id="failure-heading">Failed assertion</h2>
+      <p><code id="test-package"></code></p>
+      <p><code id="test-name"></code></p>
+      <table aria-label="Expected and actual states">
+        <thead><tr><th scope="col">Step</th><th scope="col">Expected</th><th scope="col">Actual</th></tr></thead>
+        <tbody id="assertion"></tbody>
+      </table>
+    </section>
+    <section aria-labelledby="verification-heading">
+      <h2 id="verification-heading">Local verification</h2>
+      <p id="environment" class="muted"></p>
+      <ul>
+        <li id="subtest-passes"></li>
+        <li id="package-passes"></li>
+      </ul>
+    </section>
+    </div>
+    <section id="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask about this run</h2>
+      <p class="muted">Your question and the CI evidence used to answer it are sent to your selected model provider.</p>
+      <p id="assistant-status" role="status">Loading assistant…</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="agents"></div>
+        <div data-ns-slot="settings"></div>
+        <div data-ns-slot="chat"></div>
+      </div>
+    </section>
+  </main>
+  <p id="load-error" role="alert" hidden></p>
+  <script type="module">
+    import { loadRun } from './site-actions.js';
+    const element = id => document.getElementById(id);
+
+    async function showRun() {
+      const run = await loadRun();
+      const { failure, localVerification } = run;
+
+      element('check-name').textContent = run.check;
+      element('check-status').textContent = run.status === 'failure' ? 'Failed' : run.status;
+      element('check-status').hidden = false;
+      element('run-reference').textContent =
+        `${run.repository} #${run.pullRequest} · Commit ${run.commit}`;
+      element('job-link').href = run.jobUrl;
+      element('job-link').hidden = false;
+      element('test-package').textContent = failure.package;
+      element('test-name').textContent = failure.test;
+
+      failure.expected.forEach((expected, index) => {
+        const row = element('assertion').insertRow();
+        const actual = failure.actual[index];
+        row.insertCell().textContent = String(index + 1);
+        row.insertCell().textContent = expected;
+        const actualCell = row.insertCell();
+        actualCell.textContent = actual;
+        actualCell.classList.toggle('mismatch', actual !== expected);
+      });
+
+      element('environment').textContent = localVerification.environment;
+      element('subtest-passes').textContent =
+        `Targeted subtest passed ${localVerification.subtestPasses} runs.`;
+      element('package-passes').textContent =
+        `Full package passed ${localVerification.packagePasses} runs.`;
+      element('case').hidden = false;
+    }
+
+    showRun().catch(error => {
+      element('check-name').textContent = 'CI run unavailable';
+      const notice = element('load-error');
+      notice.textContent = `Could not load the recorded case (${error.message}).`;
+      notice.hidden = false;
+    });
+  </script>
+</body>
+</html>

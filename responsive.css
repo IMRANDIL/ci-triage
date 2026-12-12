@@ -1,0 +1,83 @@
+/* Let the slot follow the chat's actual height. */
+#assistant #agent-app.ns-composed-app [data-ns-slot="chat"] {
+  height: auto;
+}
+
+#assistant #agent-app [data-ns-slot="chat"] > .ns-chat {
+  box-sizing: border-box;
+  height: clamp(17rem, 42dvh, 27rem);
+  min-height: 0;
+}
+
+#assistant .ns-msgs { min-height: 0; }
+#assistant .ns-msg { overflow-wrap: anywhere; }
+#assistant .ns-inputbar { flex-shrink: 0; }
+
+#assistant .ns-header > *,
+#assistant .ns-settings-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#assistant :is(.ns-settings-body input, .ns-settings-body select) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#assistant :is(.ns-msg pre, .ns-graph, .ns-log) {
+  max-width: 100%;
+  overflow: auto;
+}
+
+@media (max-width: 56.25rem) {
+  body {
+    max-width: 52rem;
+    padding: clamp(.875rem, 3vw, 1.75rem);
+  }
+
+  body > header {
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  #case:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .evidence { gap: .75rem; }
+}
+
+@media (max-width: 36rem) {
+  #check-name { font-size: clamp(1.65rem, 7vw, 2.5rem); }
+  .source { gap: .55rem; }
+  .source .muted { padding-left: .55rem; }
+
+  .evidence > section,
+  #assistant { padding: .875rem; }
+
+  .evidence th,
+  .evidence td { padding: .45rem .35rem; }
+
+  .evidence td { font-size: .82rem; }
+  #assistant .ns-header { gap: .5rem; }
+  #assistant .ns-header .ns-title { flex: 1 0 100%; }
+  #assistant .ns-llmbadge { margin-left: 0; }
+  #assistant .ns-msg { box-sizing: border-box; max-width: 100%; }
+  #assistant .ns-inputbar { padding: .5rem; }
+
+  #assistant .ns-inputbar .ns-input {
+    box-sizing: border-box;
+    flex-basis: 100%;
+  }
+
+  #assistant :is(.ns-inputbar input, .ns-settings-body input, .ns-settings-body select) {
+    font-size: 1rem;
+  }
+
+  #assistant :is(.ns-inputbar input, button, .ns-settings summary, .ns-settings-body select) {
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+}
