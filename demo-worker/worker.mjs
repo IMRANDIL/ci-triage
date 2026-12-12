@@ -100,7 +100,7 @@ export default {
       messages: firstStep
         ? [{ role: "user", content: demoQuestion }]
         : [
-            { role: "system", content: "Use only the recorded CI evidence. Explain the exact mismatch, give both counts as repeated runs, and say the cause is unknown. Recommend rerunning CI on the same commit before changing the PR. Link the original job. Answer in under 120 words." },
+            { role: "system", content: "Use only the recorded CI evidence. Explain the exact mismatch at step 2. The response already includes a separate local verification summary. State that the cause is unknown and avoid speculating about possible causes. Recommend rerunning CI on the same commit before changing the PR. Link the original job. Answer in under 100 words." },
             { role: "user", content: `${demoQuestion}\n\nRecorded evidence:\n${JSON.stringify(recordedRun)}` },
           ],
       ...(firstStep ? { tools: [tool], tool_choice: "required" } : {}),
@@ -122,7 +122,9 @@ export default {
         return completionResponse({ tool_calls: [{ index: 0, id: call.id, type: "function", function: { name: toolName, arguments: "{}" } }] }, "tool_calls", headers);
       }
       if (!message?.content?.trim()) return error(502, "The model returned an empty answer. Try again.");
-      return completionResponse({ content: message.content }, "stop", headers);
+      const { subtestPasses, packagePasses } = recordedRun.localVerification;
+      const verification = `**Local verification:** The same subtest passed ${subtestPasses} runs, and the full package passed ${packagePasses} runs.`;
+      return completionResponse({ content: `${verification}\n\n${message.content}` }, "stop", headers);
     } catch {
       return error(502, "The model could not complete the demo. Try again shortly.");
     }
