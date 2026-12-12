@@ -129,6 +129,20 @@ body > header {
 #assistant > .muted { color: #425d64; font-size: .88rem; }
 #assistant a { color: #126353; }
 
+#try-demo {
+  min-height: 44px;
+  padding: .55rem 1rem;
+  border: 0;
+  border-radius: .55rem;
+  background: #17634f;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+#try-demo:disabled { opacity: .65; cursor: wait; }
+
 #assistant #agent-app {
   margin-top: 1rem;
   --ns-bg: #fff;
